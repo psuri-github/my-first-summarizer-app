@@ -15,7 +15,7 @@ def translate_to_english(text):
     # Hugging Face translation pipeline may have a max length; we truncate long text
     text = text[:4000]
     src_lang = detect(text)
-    translated = translator(text, src_lang=src_lang, tgt_lang="en"))
+    translated = translator(text, src_lang=src_lang, tgt_lang="en")
     return translated[0]['translation_text']
 
 # Full pipeline: extract → translate → summarize
