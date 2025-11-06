@@ -1,5 +1,6 @@
 from transformers import pipeline
 import gradio as gr
+from langdetect import detect
 
 # Load translation model (any language → English)
 translator = pipeline("translation", model="facebook/m2m100_418M", src_lang="auto", tgt_lang="en")
@@ -13,7 +14,8 @@ def translate_to_english(text):
         return ""
     # Hugging Face translation pipeline may have a max length; we truncate long text
     text = text[:4000]
-    translated = translator(text)
+    src_lang = detect(text)
+    translated = translator(text, src_lang=src_lang, tgt_lang="en"))
     return translated[0]['translation_text']
 
 # Full pipeline: extract → translate → summarize
