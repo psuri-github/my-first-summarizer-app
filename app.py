@@ -18,11 +18,15 @@ def translate_to_english(text):
 
 # Full pipeline: extract → translate → summarize
 def translate_and_summarize(input_text):
-    if not input_text:
-        return "No readable text found in the file."
+    try :
+        if not input_text:
+            return "No readable text found in the file."
     
-    translated_text = translate_to_english(input_text)
-    return summarize_text(translated_text)
+        translated_text = translate_to_english(input_text)
+        return summarize_text(translated_text)
+    except Exception as e:
+        exp_msg = "An unexpected error occurred " + str(e)
+        return exp_msg
 
 def summarize_text(text):
     summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
