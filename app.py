@@ -17,14 +17,12 @@ def translate_to_english(text):
     return translated[0]['translation_text']
 
 # Full pipeline: extract → translate → summarize
-def translate_and_summarize(file_obj):
-    text = extract_text(file_obj)
-    if not text:
+def translate_and_summarize(input_text):
+    if not input_text:
         return "No readable text found in the file."
     
-    translated_text = translate_to_english(text)
-    summary = summarizer(translated_text, max_length=150, min_length=40, do_sample=False)
-    return summary[0]['summary_text']
+    translated_text = translate_to_english(input_text)
+    return summarize_text(translated_text)
 
 def summarize_text(text):
     summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
