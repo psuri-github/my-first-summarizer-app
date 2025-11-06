@@ -1,70 +1,43 @@
+from transformers import pipeline
 import gradio as gr
-from huggingface_hub import InferenceClient
 
+# Load translation model (any language → English)
+translator = pipeline("translation", model="facebook/m2m100_418M", src_lang="auto", tgt_lang="en")
 
-def respond(
-    message,
-    history: list[dict[str, str]],
-    system_message,
-    max_tokens,
-    temperature,
-    top_p,
-    hf_token: gr.OAuthToken,
-):
-    """
-    For more information on `huggingface_hub` Inference API support, please check the docs: https://huggingface.co/docs/huggingface_hub/v0.22.2/en/guides/inference
-    """
-    client = InferenceClient(token=hf_token.token, model="openai/gpt-oss-20b")
+# Load pretrained model
+summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
 
-    messages = [{"role": "system", "content": system_message}]
+# Translate any language to English
+def translate_to_english(text):
+    if not text:
+        return ""
+    # Hugging Face translation pipeline may have a max length; we truncate long text
+    text = text[:4000]
+    translated = translator(text)
+    return translated[0]['translation_text']
 
-    messages.extend(history)
+# Full pipeline: extract → translate → summarize
+def translate_and_summarize(file_obj):
+    text = extract_text(file_obj)
+    if not text:
+        return "No readable text found in the file."
+    
+    translated_text = translate_to_english(text)
+    summary = summarizer(translated_text, max_length=150, min_length=40, do_sample=False)
+    return summary[0]['summary_text']
 
-    messages.append({"role": "user", "content": message})
+def summarize_text(text):
+    summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
+    return summary[0]['summary_text']
 
-    response = ""
-
-    for message in client.chat_completion(
-        messages,
-        max_tokens=max_tokens,
-        stream=True,
-        temperature=temperature,
-        top_p=top_p,
-    ):
-        choices = message.choices
-        token = ""
-        if len(choices) and choices[0].delta.content:
-            token = choices[0].delta.content
-
-        response += token
-        yield response
-
-
-"""
-For information on how to customize the ChatInterface, peruse the gradio docs: https://www.gradio.app/docs/chatinterface
-"""
-chatbot = gr.ChatInterface(
-    respond,
-    type="messages",
-    additional_inputs=[
-        gr.Textbox(value="You are a friendly Chatbot.", label="System message"),
-        gr.Slider(minimum=1, maximum=2048, value=512, step=1, label="Max new tokens"),
-        gr.Slider(minimum=0.1, maximum=4.0, value=0.7, step=0.1, label="Temperature"),
-        gr.Slider(
-            minimum=0.1,
-            maximum=1.0,
-            value=0.95,
-            step=0.05,
-            label="Top-p (nucleus sampling)",
-        ),
-    ],
+# Create Gradio interface
+demo = gr.Interface(
+    fn=translate_and_summarize,
+    inputs="text",
+    outputs="text",
+    title="Multilingual AI Text Summarizer",
+    description="Paste an article or paragraph and get a concise summary."
 )
-
-with gr.Blocks() as demo:
-    with gr.Sidebar():
-        gr.LoginButton()
-    chatbot.render()
-
 
 if __name__ == "__main__":
     demo.launch()
