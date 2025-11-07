@@ -11,7 +11,6 @@ def get_translator():
 def get_summarizer():
     return pipeline("summarization", model="facebook/bart-large-cnn")
 
-
 # Translate any language to English
 def translate_to_english(text):
     if not text:
@@ -25,6 +24,7 @@ def translate_to_english(text):
         src_lang = detect(text)
     except:
         src_lang = "en"
+    print("[INFO]input text {text} ")
     translated = translator(text, src_lang=src_lang, tgt_lang="en")
     return translated[0]['translation_text']
 
@@ -37,6 +37,7 @@ def translate_and_summarize(input_text):
 
         translated_text = translate_to_english(input_text)
         print("[INFO] Translation successful")
+        print("[INFO] Translation {translated_text}"))
         return summarize_text(translated_text)
     except Exception as e:
         exp_msg = "An unexpected error occurred " + str(e)
