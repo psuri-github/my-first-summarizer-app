@@ -32,18 +32,22 @@ def translate_to_english(text):
 def translate_and_summarize(input_text):
     try :
         if not input_text:
-            return "No readable text found in the file."
-    
+            return "Please enter some text to summarize."
+        print(f"[INFO] Detected input length: {len(input_text)} chars")
+
         translated_text = translate_to_english(input_text)
+        print("[INFO] Translation successful")
         return summarize_text(translated_text)
     except Exception as e:
         exp_msg = "An unexpected error occurred " + str(e)
+        traceback.print_exc()
         return exp_msg
 
 def summarize_text(text):
     # Load pretrained model
     summarizer = get_summarizer()
     summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
+    print("[INFO] Summarization complete")
     return summary[0]['summary_text']
 
 # Create Gradio interface
