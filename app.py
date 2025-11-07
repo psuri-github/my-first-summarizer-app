@@ -1,20 +1,30 @@
 from transformers import pipeline
 import gradio as gr
 from langdetect import detect
+from functools import lru_cache
 
-# Load translation model (any language → English)
-translator = pipeline("translation", model="facebook/m2m100_418M", src_lang="auto", tgt_lang="en")
+@lru_cache()
+def get_translator():
+    return pipeline("translation", model="facebook/m2m100_418M", src_lang="auto", tgt_lang="en")
 
-# Load pretrained model
-summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
+@lru_cache()
+def get_summarizer():
+    return pipeline("summarization", model="facebook/bart-large-cnn")
+
 
 # Translate any language to English
 def translate_to_english(text):
     if not text:
         return ""
+    # Load translation model (any language → English)
+    translator = get_translator()
+
     # Hugging Face translation pipeline may have a max length; we truncate long text
     text = text[:4000]
-    src_lang = detect(text)
+    try:
+        src_lang = detect(text)
+    except:
+        src_lang = "en"
     translated = translator(text, src_lang=src_lang, tgt_lang="en")
     return translated[0]['translation_text']
 
@@ -31,6 +41,8 @@ def translate_and_summarize(input_text):
         return exp_msg
 
 def summarize_text(text):
+    # Load pretrained model
+    summarizer = get_summarizer()
     summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
     return summary[0]['summary_text']
 

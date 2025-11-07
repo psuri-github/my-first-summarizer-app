@@ -3,3 +3,4 @@ gradio
 torch
 sentencepiece
 langdetect
+functools
