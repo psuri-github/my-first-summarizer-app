@@ -37,7 +37,7 @@ def translate_and_summarize(input_text):
 
         translated_text = translate_to_english(input_text)
         print("[INFO] Translation successful")
-        print("[INFO] Translation {translated_text}"))
+        print("[INFO] Translation {translated_text}")
         return summarize_text(translated_text)
     except Exception as e:
         exp_msg = "An unexpected error occurred " + str(e)
