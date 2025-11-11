@@ -9,7 +9,7 @@ def get_translator():
 
 @lru_cache()
 def get_summarizer():
-    return pipeline("summarization", model="google/pegasus-xsum")
+    return pipeline("summarization", model="sshleifer/distilpegasus-xsum-16-4")
 
 # Translate any language to English
 def translate_to_english(text):
