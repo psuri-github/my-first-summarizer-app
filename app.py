@@ -51,14 +51,13 @@ def summarize_text(text):
     print("[INFO] Summarization complete")
     return summary[0]['summary_text']
 
-# Create Gradio interface
-demo = gr.Interface(
-    fn=translate_and_summarize,
-    inputs="text",
-    outputs="text",
-    title="Multilingual AI Text Summarizer",
-    description="Paste an article or paragraph and get a concise summary."
-)
-
 if __name__ == "__main__":
+    # Create Gradio interface
+    demo = gr.Interface(
+        fn=translate_and_summarize,
+        inputs="text",
+        outputs="text",
+        title="Multilingual AI Text Summarizer",
+        description="Paste an article or paragraph and get a concise summary."
+    )
     demo.launch()
