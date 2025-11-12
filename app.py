@@ -36,7 +36,7 @@ def translate_and_summarize(input_text):
     try :
         if not input_text:
             return "Please enter some text to summarize."
-        logging.infot(f"[INFO] Detected input length: {len(input_text)} chars")
+        logging.info(f"[INFO] Detected input length: {len(input_text)} chars")
 
         translated_text = translate_to_english(input_text)
         logging.info("[INFO] Translation successful")
