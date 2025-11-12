@@ -1,4 +1,5 @@
 from transformers import pipeline
+import traceback
 import gradio as gr
 from langdetect import detect
 from functools import lru_cache
