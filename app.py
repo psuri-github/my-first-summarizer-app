@@ -3,6 +3,8 @@ import traceback
 import gradio as gr
 from langdetect import detect
 from functools import lru_cache
+import logging
+logging.basicConfig(level=logging.INFO)
 
 @lru_cache()
 def get_translator():
@@ -25,7 +27,7 @@ def translate_to_english(text):
         src_lang = detect(text)
     except:
         src_lang = "en"
-    print("[INFO]input text " + text)
+    logging.info("[INFO]input text " + text)
     translated = translator(text, src_lang=src_lang, tgt_lang="en")
     return translated[0]['translation_text']
 
@@ -34,14 +36,15 @@ def translate_and_summarize(input_text):
     try :
         if not input_text:
             return "Please enter some text to summarize."
-        print(f"[INFO] Detected input length: {len(input_text)} chars")
+        logging.infot(f"[INFO] Detected input length: {len(input_text)} chars")
 
         translated_text = translate_to_english(input_text)
-        print("[INFO] Translation successful")
-        print("[INFO] Translation " + translated_text)
+        logging.info("[INFO] Translation successful")
+        logging.info("[INFO] Translation " + translated_text)
         return summarize_text(translated_text)
     except Exception as e:
         exp_msg = "An unexpected error occurred " + str(e)
+        logging.info(exp_msg)
         traceback.print_exc()
         return exp_msg
 
@@ -49,7 +52,7 @@ def summarize_text(text):
     # Load pretrained model
     summarizer = get_summarizer()
     summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
-    print("[INFO] Summarization complete")
+    logging.info("[INFO] Summarization complete")
     return summary[0]['summary_text']
 
 if __name__ == "__main__":
@@ -62,3 +65,4 @@ if __name__ == "__main__":
         description="Paste an article or paragraph and get a concise summary."
     )
     demo.launch()
+    logging.info("App started successfully")
