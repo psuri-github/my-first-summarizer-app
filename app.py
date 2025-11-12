@@ -12,7 +12,7 @@ def get_translator():
 
 @lru_cache()
 def get_summarizer():
-    return pipeline("summarization", model="sshleifer/distilpegasus-xsum-16-4")
+    return pipeline("summarization", model="Falconsai/text_summarization")
 
 # Translate any language to English
 def translate_to_english(text):
