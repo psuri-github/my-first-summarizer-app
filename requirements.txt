@@ -1,6 +1,5 @@
 transformers
 gradio
-torch
 sentencepiece
 langdetect
 huggingface_hub>=0.25.0
