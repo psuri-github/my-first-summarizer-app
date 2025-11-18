@@ -3,3 +3,5 @@ gradio
 torch
 sentencepiece
 langdetect
+huggingface_hub
+python-dotenv

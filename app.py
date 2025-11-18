@@ -1,3 +1,5 @@
+import os
+from huggingface_hub import InferenceClient
 from transformers import pipeline
 import traceback
 import gradio as gr
@@ -6,13 +8,17 @@ from functools import lru_cache
 import logging
 logging.basicConfig(level=logging.INFO)
 
+
+api_key=os.environ[”HUGGINGFACE_API_TOKEN”]
+
+
 @lru_cache()
 def get_translator():
     return pipeline("translation", model="facebook/m2m100_418M", src_lang="auto", tgt_lang="en")
 
 @lru_cache()
 def get_summarizer():
-    return pipeline("summarization", model="Falconsai/text_summarization")
+   return InferenceClient(token=api_key, model=”google/pegasus-xsum")
 
 # Translate any language to English
 def translate_to_english(text):
@@ -51,9 +57,10 @@ def translate_and_summarize(input_text):
 def summarize_text(text):
     # Load pretrained model
     summarizer = get_summarizer()
-    summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
+    summary = summarizer.text_summarization(text)
+    //summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
     logging.info("[INFO] Summarization complete")
-    return summary[0]['summary_text']
+    return summary
 
 if __name__ == "__main__":
     # Create Gradio interface
