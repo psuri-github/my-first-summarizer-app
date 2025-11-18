@@ -34,12 +34,10 @@ def translate_to_english(text: str) -> str:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
 
-    prompt = f"Translate this from {src_lang} to English:\n{text}"
+    prompt = f"Translate {src_lang} to English: {text}"
     logger.debug(f"Translation prompt: {prompt}")
-    payload = {"inputs": text}
-    response = requests.post(API_URL, headers=HEADERS, json=payload)
-    data = response.json()
-    return data[0]["translation_text"]
+    result = translation_client.text_generation(prompt, max_new_tokens=200)
+    return result
 
 # -------------------------------------------------
 # Remote Summarization
