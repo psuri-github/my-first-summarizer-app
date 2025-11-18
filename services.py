@@ -1,7 +1,8 @@
+import requests
 import json
 import logging
 from langdetect import detect
-from config import translation_client, summarizer_client
+from config import translation_client, summarizer_client, API_KEY
 
 # -------------------------------------------------
 # Logging Setup
@@ -16,6 +17,10 @@ logger = logging.getLogger(__name__)
 # -------------------------------------------------
 # Remote Translation
 # -------------------------------------------------
+
+API_URL = "https://api-inference.huggingface.co/models/Helsinki-NLP/opus-mt-mul-en"
+HEADERS = {"Authorization": f"Bearer {API_KEY}"}
+
 def translate_to_english(text: str) -> str:
     if not text:
         logger.debug("translate_to_english: empty text received")
@@ -31,22 +36,10 @@ def translate_to_english(text: str) -> str:
 
     prompt = f"Translate this from {src_lang} to English:\n{text}"
     logger.debug(f"Translation prompt: {prompt}")
-
-    try:
-        # **Use the translation task**
-        result = translation_client.post(
-            "/models/Helsinki-NLP/opus-mt-mul-en",
-            json={
-                "inputs": text,
-                "parameters": {
-                "src_lang": src_lang,
-                "tgt_lang": "en"
-                }
-            }
-        )
-        return result[0]["translation_text"]
-    except Exception as e:
-        return f"Error during translation: {e}"
+    payload = {"inputs": text}
+    response = requests.post(API_URL, headers=HEADERS, json=payload)
+    data = response.json()
+    return data[0]["translation_text"]
 
 # -------------------------------------------------
 # Remote Summarization
