@@ -29,17 +29,8 @@ def translate_to_english(text: str) -> str:
 # Remote Summarization
 # ---------------------------
 def summarize_text(text: str) -> str:
-    payload = {
-        "inputs": text,
-        "parameters": {
-            "min_length": 30,
-            "max_length": 120,
-            "do_sample": False
-        }
-    }
-
-    response = summarizer_client(**payload)
-    return response[0]["summary_text"]
+    response = summarizer_client.summarization(text)
+    return response[["summary_text"]
 
 # ---------------------------
 # Main pipeline
