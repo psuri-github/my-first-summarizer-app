@@ -55,9 +55,20 @@ def translate_and_summarize(input_text):
         return exp_msg
 
 def summarize_text(text):
-    # Load pretrained model
+    # Fetch Summarizer Inference client
     summarizer = get_summarizer()
-    summary = summarizer.text_summarization(text)
+    response = summarizer.post(
+        json={
+            "inputs": text,
+            "parameters": {
+                "min_length": 30,
+                "max_length": 120,
+                "do_sample": False
+            }
+        }
+    )
+    data = json.loads(response.decode("utf-8"))
+    summary = data[0]["summary_text"]
     logging.info("[INFO] Summarization complete")
     return summary
 
