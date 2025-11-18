@@ -33,18 +33,15 @@ def translate_to_english(text: str) -> str:
     logger.debug(f"Translation prompt: {prompt}")
 
     try:
-        output = translation_client.text_generation(
-            prompt=prompt,
-            max_new_tokens=200,
-            temperature=0.3
+        # **Use the translation task**
+        result = translation_client.translation(
+            text,
+            src_lang=src_lang,
+            tgt_lang="en"
         )
-        logger.debug(f"Translation API raw output: {output}")
-        return output
-
+        return result["translation_text"]
     except Exception as e:
-        logger.error(f"Translation failed: {e}", exc_info=True)
-        return f"Error: {e}"
-
+        return f"Error during translation: {e}"
 
 # -------------------------------------------------
 # Remote Summarization
