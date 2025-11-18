@@ -52,13 +52,9 @@ def translate_to_english(text: str) -> str:
 def summarize_text(text: str) -> str:
     logger.debug(f"Summarizing text: {text[:200]}...")
     try:
-        response = summarizer_client.text_generation(  # ← using text_generation for consistency
-            prompt=text,
-            max_new_tokens=80,
-            temperature=0.1
-        )
+	response = summarizer_client.summarization(text)
         logger.debug(f"Summarizer raw output: {response}")
-        return response
+        return response["summary_text"]
 
     except Exception as e:
         logger.error(f"Summarization failed: {e}", exc_info=True)
