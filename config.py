@@ -7,7 +7,7 @@ if not API_KEY:
 
 # Remote translation model
 translation_client = InferenceClient(
-    model="facebook/m2m100_418M",
+    model="Helsinki-NLP/opus-mt-mul-en",
     token=API_KEY
 )
 
