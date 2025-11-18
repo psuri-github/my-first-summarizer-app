@@ -34,7 +34,7 @@ def translate_to_english(text: str) -> str:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
 
-    prompt = f"Translate {src_lang} to English: {text}"
+    prompt = text
     logger.debug(f"Translation prompt: {prompt}")
     result = translation_client.translation(prompt, src_lang=src_lang, tgt_lang="en")
     return result["translation_text"]
