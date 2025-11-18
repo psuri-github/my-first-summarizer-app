@@ -9,21 +9,24 @@ def translate_to_english(text: str) -> str:
     if not text:
         return ""
 
+    # detect source lang
     try:
         src_lang = detect(text)
     except:
         src_lang = "en"
 
-    payload = {
-        "inputs": text,
-        "parameters": {
-            "src_lang": src_lang,
-            "tgt_lang": "en"
-        }
-    }
+    # M2M100 needs a prompt-based translation instruction
+    prompt = f"Translate this from {src_lang} to English:\n{text}"
 
-    response = translation_client(**payload)
-    return response[0]["translation_text"]
+    try:
+        output = translation_client.text_generation(
+            prompt=prompt,
+            max_new_tokens=200,
+            temperature=0.3
+        )
+        return output
+    except Exception as e:
+        return f"Error: {e}"
 
 # ---------------------------
 # Remote Summarization
