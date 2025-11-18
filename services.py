@@ -36,7 +36,7 @@ def translate_to_english(text: str) -> str:
 
     if src_lang.lower() == "en":
         return text  # already English, skip translation
-    else
+    else:
         prompt = text
         logger.debug(f"Translation prompt: {prompt}")
         result = translation_client.translation(prompt, src_lang=src_lang, tgt_lang="en")
