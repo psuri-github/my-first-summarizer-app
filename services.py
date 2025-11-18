@@ -30,7 +30,7 @@ def translate_to_english(text: str) -> str:
 # ---------------------------
 def summarize_text(text: str) -> str:
     response = summarizer_client.summarization(text)
-    return response[["summary_text"]
+    return response["summary_text"]
 
 # ---------------------------
 # Main pipeline
