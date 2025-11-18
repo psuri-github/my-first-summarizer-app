@@ -34,10 +34,13 @@ def translate_to_english(text: str) -> str:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
 
-    prompt = text
-    logger.debug(f"Translation prompt: {prompt}")
-    result = translation_client.translation(prompt, src_lang=src_lang, tgt_lang="en")
-    return result["translation_text"]
+    if src_lang.lower() == "en":
+        return text  # already English, skip translation
+    else
+        prompt = text
+        logger.debug(f"Translation prompt: {prompt}")
+        result = translation_client.translation(prompt, src_lang=src_lang, tgt_lang="en")
+        return result["translation_text"]
 
 # -------------------------------------------------
 # Remote Summarization
@@ -63,9 +66,8 @@ def translate_and_summarize(text: str) -> str:
         return "Please enter some text."
 
     try:
-        #translated = translate_to_english(text)
-        #logger.debug(f"Translated Text: {translated}")
-        translated = text
+        translated = translate_to_english(text)
+        logger.debug(f"Translated Text: {translated}")
 
         summary = summarize_text(translated)
         logger.debug(f"Final Summary: {summary}")
