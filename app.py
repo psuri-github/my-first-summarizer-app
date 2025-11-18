@@ -58,7 +58,6 @@ def summarize_text(text):
     # Load pretrained model
     summarizer = get_summarizer()
     summary = summarizer.text_summarization(text)
-    //summary = summarizer(text, max_length=100, min_length=25, do_sample=False)
     logging.info("[INFO] Summarization complete")
     return summary
 
