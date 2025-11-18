@@ -18,7 +18,7 @@ def get_translator():
 
 @lru_cache()
 def get_summarizer():
-   return InferenceClient(token=api_key, model=”google/pegasus-xsum")
+   return InferenceClient(token=api_key, model='google/pegasus-xsum')
 
 # Translate any language to English
 def translate_to_english(text):
