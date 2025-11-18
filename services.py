@@ -36,8 +36,8 @@ def translate_to_english(text: str) -> str:
 
     prompt = f"Translate {src_lang} to English: {text}"
     logger.debug(f"Translation prompt: {prompt}")
-    result = translation_client.translation(prompt, max_new_tokens=200)
-    return result
+    result = translation_client.translation(prompt, src_lang=src_lang, tgt_lang="en")
+    return result["translation_text"]
 
 # -------------------------------------------------
 # Remote Summarization
