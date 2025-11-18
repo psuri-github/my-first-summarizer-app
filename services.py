@@ -34,12 +34,17 @@ def translate_to_english(text: str) -> str:
 
     try:
         # **Use the translation task**
-        result = translation_client.translation(
-            text,
-            src_lang=src_lang,
-            tgt_lang="en"
+        result = translation_client.post(
+            "/models/Helsinki-NLP/opus-mt-mul-en",
+            json={
+                "inputs": text,
+                "parameters": {
+                "src_lang": src_lang,
+                "tgt_lang": "en"
+                }
+            }
         )
-        return result["translation_text"]
+        return result[0]["translation_text"]
     except Exception as e:
         return f"Error during translation: {e}"
 
