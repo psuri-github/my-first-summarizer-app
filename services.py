@@ -63,8 +63,9 @@ def translate_and_summarize(text: str) -> str:
         return "Please enter some text."
 
     try:
-        translated = translate_to_english(text)
-        logger.debug(f"Translated Text: {translated}")
+        #translated = translate_to_english(text)
+        #logger.debug(f"Translated Text: {translated}")
+        translated = text
 
         summary = summarize_text(translated)
         logger.debug(f"Final Summary: {summary}")
