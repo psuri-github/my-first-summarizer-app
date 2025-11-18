@@ -9,7 +9,7 @@ import logging
 logging.basicConfig(level=logging.INFO)
 
 
-api_key=os.environ['HUGGINGFACE_API_TOKEN']
+api_key=os.environ['HUGGINGFACE_API_KEY']
 
 
 @lru_cache()
