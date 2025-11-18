@@ -52,7 +52,7 @@ def translate_to_english(text: str) -> str:
 def summarize_text(text: str) -> str:
     logger.debug(f"Summarizing text: {text[:200]}...")
     try:
-	response = summarizer_client.summarization(text)
+        response = summarizer_client.summarization(text)
         logger.debug(f"Summarizer raw output: {response}")
         return response["summary_text"]
 
