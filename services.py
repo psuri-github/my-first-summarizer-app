@@ -71,12 +71,10 @@ def summarize_text(text: str) -> str:
     try:
         response = summarizer_client.summarization(
             text,
-            parameters={
-                "max_length": 180,
-                "min_length": 60,
-                "do_sample": False,
-                "early_stopping": True
-            }
+            max_length=180,
+            min_length=60,
+            do_sample=False,
+            early_stopping=True
         )
 
         logger.debug(f"Summarizer raw output: {response}")
