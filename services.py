@@ -76,17 +76,9 @@ def summarize_text(text: str) -> str:
     logger.debug(f"Summarizing text (first 200 chars): {text[:200]}...")
 
     try:
-        prompt = f"summarize: {text}"
-        response = summarizer_client.text_generation(
-            prompt,
-            max_new_tokens=180,
-            do_sample=False,
-            temperature=0.0,
-            return_full_text=False
-        )
-
+        response = summarizer_client.summarization(text)
         logger.debug(f"Summarizer raw output: {response}")
-        return response.strip()
+        return response["summary_text"]
     except Exception as e:
         logger.error("Summarization failed", exc_info=True)
         return f"Error: {e}"
