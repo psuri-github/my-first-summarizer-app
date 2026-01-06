@@ -53,13 +53,17 @@ def translate_to_english(text: str) -> str:
         logger.warning(f"Unsupported language: {src_lang}")
         return text
 
-    result = translation_client.translation(
-        text,
-        src_lang=nllb_lang,
-        tgt_lang="eng_Latn"
+    prompt = f"summarize: {text}"
+    response = summarizer_client.text_generation(
+        prompt,
+        max_new_tokens=180,
+        do_sample=False,
+        temperature=0.0,
+        return_full_text=False
     )
 
-    return result["translation_text"]
+    logger.debug(f"Summarizer raw output: {response}")
+    return response.strip()
 
 # -------------------------------------------------
 # Remote Summarization
