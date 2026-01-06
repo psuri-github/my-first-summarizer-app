@@ -13,23 +13,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Map langdetect codes to NLLB codes if needed
 LANG_MAP = {
-    "hi": "hin",
-    "fr": "fra",
-    "de": "deu",
-    "es": "spa",
-    "zh": "zho",
-    "ar": "arb",
-    "pt": "por",
-    "ru": "rus",
-    "ta": "tam",
+    "hi": "hin_Latn",  # Hindi
+    "ta": "tam_Latn",  # Tamil
+    "fr": "fra_Latn",
+    "de": "deu_Latn",
+    # ... add others you need
 }
 
 # -------------------------------------------------
 # Remote Translation
 # -------------------------------------------------
 
-API_URL = "https://api-inference.huggingface.co/models/Helsinki-NLP/opus-mt-mul-en"
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 
 def translate_to_english(text: str) -> str:
@@ -39,44 +35,33 @@ def translate_to_english(text: str) -> str:
 
     try:
         src_lang = detect(text)
-    except Exception as e:
+        logger.debug(f"Detected language: {src_lang}")
+    except Exception:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
         return text
 
-    if src_lang == "en":
+    if src_lang.lower() == "en":
         return text
 
-    # human-readable or language name mapping
-    TRANSLATION_LANG_MAP = {
-        "hi": "Hindi",
-        "ta": "Tamil",
-        "fr": "French",
-        "de": "German",
-        "es": "Spanish",
-        "zh": "Chinese",
-        "ar": "Arabic",
-        # add more as needed
-    }
-    lang_name = TRANSLATION_LANG_MAP.get(src_lang, src_lang)
+    # Map to NLLB code or fallback
+    nllb_src = LANG_MAP.get(src_lang, "eng_Latn")
 
-    if not lang_name:
+    if not nllb_src:
         logger.warning(f"Unsupported language: {src_lang}")
         return text
-    # Prompt-based translation
-    prompt = f"translate {lang_name} to English: {text}"
-
-    # Use text_generation() for NLLB
-    result = translation_client.text_generation(
-        prompt,
-        model="facebook/nllb-200-distilled-600M",
-        max_new_tokens=512,
-        do_sample=False,
-        temperature=0.0,
-        return_full_text=False
-    )
-
-    return result.strip()
+    # Hosted translation client
+    try:
+        result = translation_client.translation(
+            text,
+            model="facebook/nllb-200-distilled-600M",  # or opus-mt-mul-en
+            src_lang=nllb_src,
+            tgt_lang="eng_Latn"
+        )
+        return result["translation_text"]
+    except Exception as e:
+        logger.error(f"Translation failed: {e}", exc_info=True)
+        return text  # fallback to original text
 
 # -------------------------------------------------
 # Remote Summarization
@@ -94,12 +79,14 @@ def summarize_text(text: str) -> str:
     logger.debug(f"Summarizing text (first 200 chars): {text[:200]}...")
 
     try:
-        response = summarizer_client.summarization(text)
-        logger.debug(f"Summarizer raw output: {response}")
+        response = summarizer_client.summarization(
+            text,
+            model="facebook/bart-large-cnn"
+        )
         return response["summary_text"]
     except Exception as e:
-        logger.error("Summarization failed", exc_info=True)
-        return f"Error: {e}"
+        logger.error(f"Summarization failed: {e}", exc_info=True)
+        return text  # fallback
 
 # -------------------------------------------------
 # Main pipeline
