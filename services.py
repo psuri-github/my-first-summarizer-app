@@ -67,19 +67,26 @@ def summarize_text(text: str) -> str:
     if not text.strip():
         logger.debug("summarize_text: empty text received")
         return ""
+
+    MAX_CHARS = 3500
+    if len(text) > MAX_CHARS:
+        logger.warning("Input text too long, truncating for summarization")
+        text = text[:MAX_CHARS]
+
     logger.debug(f"Summarizing text (first 200 chars): {text[:200]}...")
+
     try:
-        response = summarizer_client.summarization(
-            text,
-            max_length=180,
-            min_length=60,
+        prompt = f"summarize: {text}"
+        response = summarizer_client.text_generation(
+            prompt,
+            max_new_tokens=180,
             do_sample=False,
-            early_stopping=True
+            temperature=0.0,
+            return_full_text=False
         )
 
         logger.debug(f"Summarizer raw output: {response}")
-        return response["summary_text"]
-
+        return response.strip()
     except Exception as e:
         logger.error("Summarization failed", exc_info=True)
         return f"Error: {e}"
