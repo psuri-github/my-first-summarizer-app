@@ -33,13 +33,12 @@ API_URL = "https://api-inference.huggingface.co/models/Helsinki-NLP/opus-mt-mul-
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 
 def translate_to_english(text: str) -> str:
-    if not text:
+    if not text.strip():
         logger.debug("translate_to_english: empty text received")
         return ""
 
     try:
         src_lang = detect(text)
-        logger.debug(f"Detected language: {src_lang}")
     except Exception as e:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
@@ -48,22 +47,36 @@ def translate_to_english(text: str) -> str:
     if src_lang == "en":
         return text
 
-    nllb_lang = LANG_MAP.get(src_lang)
-    if not nllb_lang:
+    # human-readable or language name mapping
+    TRANSLATION_LANG_MAP = {
+        "hi": "Hindi",
+        "ta": "Tamil",
+        "fr": "French",
+        "de": "German",
+        "es": "Spanish",
+        "zh": "Chinese",
+        "ar": "Arabic",
+        # add more as needed
+    }
+    lang_name = TRANSLATION_LANG_MAP.get(src_lang, src_lang)
+
+    if not lang_name:
         logger.warning(f"Unsupported language: {src_lang}")
         return text
+    # Prompt-based translation
+    prompt = f"translate {lang_name} to English: {text}"
 
-    prompt = f"summarize: {text}"
-    response = summarizer_client.text_generation(
+    # Use text_generation() for NLLB
+    result = translation_client.text_generation(
         prompt,
-        max_new_tokens=180,
+        model="facebook/nllb-200-distilled-600M",
+        max_new_tokens=512,
         do_sample=False,
         temperature=0.0,
         return_full_text=False
     )
 
-    logger.debug(f"Summarizer raw output: {response}")
-    return response.strip()
+    return result.strip()
 
 # -------------------------------------------------
 # Remote Summarization
