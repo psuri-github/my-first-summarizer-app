@@ -17,9 +17,10 @@ summarizer_client = InferenceClient(
     token=API_KEY
 )
 
-translation_info = translation_client.model_info("facebook/nllb-200-distilled-600M")
+client = InferenceClient()
+translation_info = client.model_info("facebook/nllb-200-distilled-600M")
 print("Translation Tasks")
 print(translation_info.tasks)
-summarizer_info = summarizer_client.model_info("facebook/bart-large-cnn")
+summarizer_info = client.model_info("facebook/bart-large-cnn")
 print("Summarizer Tasks")
 print(summarizer_info.tasks)  # see supported tasks
