@@ -1,5 +1,6 @@
 import os
 from huggingface_hub import InferenceClient
+from huggingface_hub import model_info
 
 API_KEY = os.getenv("HUGGINGFACE_API_KEY")
 if not API_KEY:
@@ -18,9 +19,11 @@ summarizer_client = InferenceClient(
 )
 
 client = InferenceClient()
-translation_info = client.model_info("facebook/nllb-200-distilled-600M")
+translation_info = model_info("facebook/nllb-200-distilled-600M")
 print("Translation Tasks")
-print(translation_info.tasks)
-summarizer_info = client.model_info("facebook/bart-large-cnn")
+print(translation_info.pipeline_tag)
+print(translation_info.tags)
+summarizer_info = model_info("facebook/bart-large-cnn")
 print("Summarizer Tasks")
-print(summarizer_info.tasks)  # see supported tasks
+print(summarizer_info.pipeline_tag)  # see supported tasks
+print(summarizer_info.tags)  # see supported tasks
