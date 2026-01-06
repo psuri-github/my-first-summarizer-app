@@ -39,29 +39,22 @@ def translate_to_english(text: str) -> str:
     except Exception:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
-        return text
+        return "Language Detection Failed!!!!!"
 
     if src_lang.lower() == "en":
         return text
 
-    # Map to NLLB code or fallback
-    nllb_src = LANG_MAP.get(src_lang, "eng_Latn")
-
-    if not nllb_src:
-        logger.warning(f"Unsupported language: {src_lang}")
-        return text
-    # Hosted translation client
     try:
         result = translation_client.translation(
             text,
-            model="facebook/nllb-200-distilled-600M",  # or opus-mt-mul-en
-            src_lang=nllb_src,
-            tgt_lang="eng_Latn"
+            model="Helsinki-NLP/opus-mt-mul-en",
+            src_lang=src_lang,
+            tgt_lang="en"
         )
         return result["translation_text"]
     except Exception as e:
         logger.error(f"Translation failed: {e}", exc_info=True)
-        return text  # fallback to original text
+        return "TRANSLATION FAILED!!!!"
 
 # -------------------------------------------------
 # Remote Summarization
@@ -83,10 +76,12 @@ def summarize_text(text: str) -> str:
             text,
             model="facebook/bart-large-cnn"
         )
-        return response["summary_text"]
+        summary_text = response["summary_text"]
+        logger.debug(f"Summary: {summary_text[:100]}...")
+        return summary_text
     except Exception as e:
         logger.error(f"Summarization failed: {e}", exc_info=True)
-        return text  # fallback
+        return text  # fallback to original
 
 # -------------------------------------------------
 # Main pipeline
