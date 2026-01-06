@@ -13,6 +13,16 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+LANG_MAP = {
+    "hi": "hin",
+    "fr": "fra",
+    "de": "deu",
+    "es": "spa",
+    "zh": "zho",
+    "ar": "arb",
+    "pt": "por",
+    "ru": "rus",
+}
 
 # -------------------------------------------------
 # Remote Translation
@@ -26,36 +36,55 @@ def translate_to_english(text: str) -> str:
         logger.debug("translate_to_english: empty text received")
         return ""
 
-    # detect source lang
     try:
         src_lang = detect(text)
         logger.debug(f"Detected language: {src_lang}")
     except Exception as e:
         src_lang = "en"
         logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
+        return text
 
-    if src_lang.lower() == "en":
-        return text  # already English, skip translation
-    else:
-        prompt = text
-        logger.debug(f"Translation prompt: {prompt}")
-        result = translation_client.translation(prompt, src_lang=src_lang, tgt_lang="en")
-        return result["translation_text"]
+    if src_lang == "en":
+        return text
+
+    nllb_lang = LANG_MAP.get(src_lang)
+    if not nllb_lang:
+        logger.warning(f"Unsupported language: {src_lang}")
+        return text
+
+    result = translation_client.translation(
+        text,
+        src_lang=nllb_lang,
+        tgt_lang="eng_Latn"
+    )
+
+    return result["translation_text"]
 
 # -------------------------------------------------
 # Remote Summarization
 # -------------------------------------------------
 def summarize_text(text: str) -> str:
-    logger.debug(f"Summarizing text: {text[:200]}...")
+    if not text.strip():
+        logger.debug("summarize_text: empty text received")
+        return ""
+    logger.debug(f"Summarizing text (first 200 chars): {text[:200]}...")
     try:
-        response = summarizer_client.summarization(text)
+        response = summarizer_client.summarization(
+            text,
+            parameters={
+                "max_length": 180,
+                "min_length": 60,
+                "do_sample": False,
+                "early_stopping": True
+            }
+        )
+
         logger.debug(f"Summarizer raw output: {response}")
         return response["summary_text"]
 
     except Exception as e:
-        logger.error(f"Summarization failed: {e}", exc_info=True)
+        logger.error("Summarization failed", exc_info=True)
         return f"Error: {e}"
-
 
 # -------------------------------------------------
 # Main pipeline

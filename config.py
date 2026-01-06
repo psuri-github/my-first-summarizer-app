@@ -7,12 +7,12 @@ if not API_KEY:
 
 # Remote translation model
 translation_client = InferenceClient(
-    model="google-t5/t5-base",
+    model="facebook/nllb-200-distilled-600M",
     token=API_KEY
 )
 
 # Remote summarization model
 summarizer_client = InferenceClient(
-    model="google/pegasus-xsum",
+    model="facebook/bart-large-cnn",
     token=API_KEY
 )
