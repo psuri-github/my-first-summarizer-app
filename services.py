@@ -3,6 +3,11 @@ import json
 import logging
 from langdetect import detect
 from config import translation_client, summarizer_client, API_KEY
+from transformers import pipeline
+
+# Load summarization pipeline
+summarizer = pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")
+
 
 # -------------------------------------------------
 # Logging Setup
@@ -57,9 +62,16 @@ def translate_to_english(text: str) -> str:
         return "TRANSLATION FAILED!!!!"
 
 # -------------------------------------------------
+# Summarization that works
+# -------------------------------------------------
+def summarize_texttext):
+    summary = summarizer(text)
+    return summary[0]['summary_text']
+
+# -------------------------------------------------
 # Remote Summarization
 # -------------------------------------------------
-def summarize_text(text: str) -> str:
+def summarize_remote_text(text: str) -> str:
     if not text.strip():
         logger.debug("summarize_text: empty text received")
         return ""
