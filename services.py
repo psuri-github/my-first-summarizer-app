@@ -64,7 +64,7 @@ def translate_to_english(text: str) -> str:
 # -------------------------------------------------
 # Summarization that works
 # -------------------------------------------------
-def summarize_texttext):
+def summarize_text:
     summary = summarizer(text)
     return summary[0]['summary_text']
 
