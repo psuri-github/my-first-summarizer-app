@@ -1,13 +1,10 @@
-import requests
-import json
 import logging
 from langdetect import detect
-from config import translation_client, summarizer_client, API_KEY
 from transformers import pipeline
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 # Load summarization pipeline
 summarizer = pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")
-
 
 # -------------------------------------------------
 # Logging Setup
@@ -18,21 +15,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Map langdetect codes to NLLB codes if needed
-LANG_MAP = {
-    "hi": "hin_Latn",  # Hindi
-    "ta": "tam_Latn",  # Tamil
-    "fr": "fra_Latn",
-    "de": "deu_Latn",
-    # ... add others you need
-}
-
 # -------------------------------------------------
-# Remote Translation
+# Translation that should work
 # -------------------------------------------------
-
-HEADERS = {"Authorization": f"Bearer {API_KEY}"}
-
 def translate_to_english(text: str) -> str:
     if not text.strip():
         logger.debug("translate_to_english: empty text received")
@@ -50,13 +35,23 @@ def translate_to_english(text: str) -> str:
         return text
 
     try:
-        result = translation_client.translation(
-            text,
-            model="Helsinki-NLP/opus-mt-mul-en",
-            src_lang=src_lang,
-            tgt_lang="en"
-        )
-        return result["translation_text"]
+        translation_model = "Helsinki-NLP/opus-mt-hi-en"
+        match src_lang.lower():
+            case "hi":
+                translation_model = "Helsinki-NLP/opus-mt-hi-en"
+                logger.debug("Translating Hindi text to English")
+            case "es":
+                translation_model = "Helsinki-NLP/opus-mt-es-en"
+                logger.debug("Translating Spanish text to English")
+            case _:
+                logger.debug("Unsupported Language Expect Garbage Translation")
+        tokenizer = AutoTokenizer.from_pretrained(translation_model)
+        translation_model = AutoModelForSeq2SeqLM.from_pretrained(translation_model)
+        # Perform the actual translation
+        inputs = tokenizer(text, return_tensors="pt", padding=True, truncation=True, max_length=512)
+        output_tokens = translation_model.generate(**inputs)
+        translated_text = tokenizer.decode(output_tokens[0], skip_special_tokens=True)
+        return translated_text
     except Exception as e:
         logger.error(f"Translation failed: {e}", exc_info=True)
         return "TRANSLATION FAILED!!!!"
@@ -67,33 +62,6 @@ def translate_to_english(text: str) -> str:
 def summarize_text(text: str) -> str:
     summary = summarizer(text)
     return summary[0]['summary_text']
-
-# -------------------------------------------------
-# Remote Summarization
-# -------------------------------------------------
-def summarize_remote_text(text: str) -> str:
-    if not text.strip():
-        logger.debug("summarize_text: empty text received")
-        return ""
-
-    MAX_CHARS = 3500
-    if len(text) > MAX_CHARS:
-        logger.warning("Input text too long, truncating for summarization")
-        text = text[:MAX_CHARS]
-
-    logger.debug(f"Summarizing text (first 200 chars): {text[:200]}...")
-
-    try:
-        response = summarizer_client.summarization(
-            text,
-            model="facebook/bart-large-cnn"
-        )
-        summary_text = response["summary_text"]
-        logger.debug(f"Summary: {summary_text[:100]}...")
-        return summary_text
-    except Exception as e:
-        logger.error(f"Summarization failed: {e}", exc_info=True)
-        return text  # fallback to original
 
 # -------------------------------------------------
 # Main pipeline
