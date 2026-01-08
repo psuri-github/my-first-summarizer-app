@@ -10,5 +10,5 @@ pinned: false
 hf_oauth: true
 hf_oauth_scopes:
 - inference-api
-short_description: Summarizer app that takes in description and summarizes. Translation limited to Hindi and Spanish
+short_description: Summarizer app that takes in description in Hindi or Spanishand summarizes
 ---
