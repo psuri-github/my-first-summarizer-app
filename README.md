@@ -10,5 +10,5 @@ pinned: false
 hf_oauth: true
 hf_oauth_scopes:
 - inference-api
-short_description:App that takes text in Hindi or Spanish and summarizes
+short_description: App that takes text in Hindi or Spanish and summarizes
 ---
