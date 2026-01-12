@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 # -------------------------------------------------
 # Translation that should work
 # -------------------------------------------------
+
+
 def translate_to_english(text: str) -> str:
     if not text.strip():
         logger.debug("translate_to_english: empty text received")
@@ -28,7 +30,8 @@ def translate_to_english(text: str) -> str:
         logger.debug(f"Detected language: {src_lang}")
     except Exception:
         src_lang = "en"
-        logger.warning(f"Language detection failed, defaulting to 'en'. Error: {e}")
+        logger.warning(
+            f"Language detection failed, defaulting to 'en'. Error: {e}")
         return "Language Detection Failed!!!!!"
 
     if src_lang.lower() == "en":
@@ -46,11 +49,18 @@ def translate_to_english(text: str) -> str:
             case _:
                 logger.debug("Unsupported Language Expect Garbage Translation")
         tokenizer = AutoTokenizer.from_pretrained(translation_model)
-        translation_model = AutoModelForSeq2SeqLM.from_pretrained(translation_model)
+        translation_model = AutoModelForSeq2SeqLM.from_pretrained(
+            translation_model)
         # Perform the actual translation
-        inputs = tokenizer(text, return_tensors="pt", padding=True, truncation=True, max_length=512)
+        inputs = tokenizer(
+            text,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=512)
         output_tokens = translation_model.generate(**inputs)
-        translated_text = tokenizer.decode(output_tokens[0], skip_special_tokens=True)
+        translated_text = tokenizer.decode(
+            output_tokens[0], skip_special_tokens=True)
         return translated_text
     except Exception as e:
         logger.error(f"Translation failed: {e}", exc_info=True)
@@ -59,6 +69,8 @@ def translate_to_english(text: str) -> str:
 # -------------------------------------------------
 # Summarization that works
 # -------------------------------------------------
+
+
 def summarize_text(text: str) -> str:
     summary = summarizer(text)
     return summary[0]['summary_text']
@@ -66,6 +78,8 @@ def summarize_text(text: str) -> str:
 # -------------------------------------------------
 # Main pipeline
 # -------------------------------------------------
+
+
 def translate_and_summarize(text: str) -> str:
     logger.debug("Starting translate_and_summarize workflow")
     if not text:
